@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - Magitech</title>
+    <link rel="stylesheet" href="quiz.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="quiz-container">
+        <header class="header">
+            <div class="container">
+                <div class="nav">
+                    <div class="logo">
+                        <span class="logo-limpa">Magitech</span> <span class="logo-brasil"></span>
+                    </div>
+                    <nav class="menu">
+                        <a href="index.html">Início</a>
+                        <a href="quizz.html" class="active">Questionário</a>
+                        <a href="ferramenta.html">Sobre</a>
+                    </nav>
+                </div>
+            </div>
+        </header>
+
+        <div class="hero-section">
+            <div class="container">
+                <h1>Quiz sobre redes</h1>
+                <p>Teste seus conhecimentos sobre redes</p>
+            </div>
+        </div>
+
+        <main class="main">
+            <div class="container">
+                <!-- Seção de Perguntas -->
+                <div id="questions-section" class="questions-section">
+                    <div class="quiz-progress">
+                        <div class="progress-indicator">
+                            <div class="progress-circles" id="progress-circles">
+                                <!-- Círculos de progresso serão adicionados via JavaScript -->
+                            </div>
+                        </div>
+                        <div class="progress-info">
+                            <span class="question-counter">Pergunta <span id="current-question">1</span> de <span id="total-questions">10</span></span>
+                            <span class="score-counter">Pontuação: <span id="score">0</span></span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2 id="question-text">O que é limpeza digital?</h2>
+
+                        <div class="options-container" id="options-container">
+                            <!-- As opções serão inseridas via JavaScript -->
+                        </div>
+
+                        <div class="button-container">
+                            <button id="next-button" class="button" disabled>
+                                Próxima <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção de Resultados (inicialmente oculta) -->
+                <div id="results-section" class="results-section hidden">
+                    <div class="results-content">
+                        <div class="result-icon">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <h1>Quiz Concluído!</h1>
+                        <p class="score-text">
+                            Sua pontuação: <span id="final-score" class="highlight-score">0</span> de <span id="max-score">10</span>
+                        </p>
+
+                        <div class="result-progress-bar-container">
+                            <div class="result-progress-bar" id="result-progress-bar"></div>
+                        </div>
+
+                        <div id="feedback-container" class="feedback-container">
+                            <!-- Feedback será inserido via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="logo">
+                        <span class="logo-limpa">MAGITECH</span> <span class="logo-brasil"></span>
+                    </div>
+                    <p class="copyright">
+                        © 2025 Magitech. Todos os direitos reservados.
+                    </p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Dados das perguntas
+        const questions = [
+            {
+                question: "O que é o cabo Cat5e e qual é sua principal função?",
+                options: [
+                    "Formatar o Um cabo de fibra óptica usado apenas em redes de longa distância",
+                    "Um tipo de cabo coaxial usado para TV",
+                    "Um cabo de par trançado utilizado em redes Ethernet para transmissão de dados",
+                    "Um cabo usado para telefonia",
+                ],
+                correctAnswer: 2,
+            },
+            {
+                question: "Durante a crimpagem de um cabo Cat5e, qual ferramenta é essencial para fixar o conector RJ45?",
+                options: [
+                    "Ferro de solda",
+                    "Alicate de crimpagem",
+                    "Alicate universal",
+                    "Estilete",
+                ],
+                correctAnswer: 1,
+            },
+            {
+                question: "Em relação à organização dos fios, por que é importante “pentear” os pares antes da crimpagem?",
+                options: ["Para facilitar a inserção no conector e garantir a ordem correta dos pares",
+                 "Para mudar a cor dos fios",
+                  "Para deixar o cabo mais bonito visualmente",
+                 "Para diminuir o tamanho dos fios"],
+                correctAnswer: 0,
+            },
+            {
+                question: "No cabo direto (patch cable), a ordem das cores é a mesma nas duas pontas",
+                options: ["Ligar roteadores entre si",
+                 "Conectar dois switches entre si", 
+                 "Conectar dispositivos diferentes, como computador e switch",
+                  "Conectar dois computadores diretamente"],
+                correctAnswer: 2,
+            },
+            {
+                question: "No cabo crossover, o que diferencia sua ligação interna?",
+                options: [
+                    "Todos os fios são da mesma cor",
+                    "Ele usa apenas dois pares de fios",
+                    "Os pares são invertidos entre as pontas para cruzar transmissão e recepção",
+                    "Ele não precisa de crimpagem",
+                ],
+                correctAnswer: 2,
+            },
+        ];
+
+        // Variáveis de estado
+        let currentQuestion = 0;
+        let selectedOption = null;
+        let score = 0;
+        let answered = false;
+
+        // Elementos DOM
+        const questionsSection = document.getElementById('questions-section');
+        const resultsSection = document.getElementById('results-section');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const currentQuestionEl = document.getElementById('current-question');
+        const totalQuestionsEl = document.getElementById('total-questions');
+        const scoreEl = document.getElementById('score');
+        const progressCircles = document.getElementById('progress-circles');
+        const nextButton = document.getElementById('next-button');
+        const resetButton = document.getElementById('reset-button');
+        const finalScoreEl = document.getElementById('final-score');
+        const maxScoreEl = document.getElementById('max-score');
+        const resultProgressBar = document.getElementById('result-progress-bar');
+        const feedbackContainer = document.getElementById('feedback-container');
+
+        // Inicialização
+        function initQuiz() {
+            currentQuestionEl.textContent = currentQuestion + 1;
+            totalQuestionsEl.textContent = questions.length;
+            maxScoreEl.textContent = questions.length;
+            createProgressCircles();
+            updateProgressCircles();
+            loadQuestion();
+
+            // Event listeners
+            nextButton.addEventListener('click', handleNextQuestion);
+            resetButton.addEventListener('click', resetQuiz);
+        }
+
+        // Criar círculos de progresso
+        function createProgressCircles() {
+            progressCircles.innerHTML = '';
+            for (let i = 0; i < questions.length; i++) {
+                const circle = document.createElement('div');
+                circle.className = 'progress-circle';
+                if (i === 0) {
+                    circle.classList.add('active');
+                }
+                progressCircles.appendChild(circle);
+            }
+        }
+
+        // Atualizar círculos de progresso
+        function updateProgressCircles() {
+            const circles = document.querySelectorAll('.progress-circle');
+            circles.forEach((circle, index) => {
+                if (index < currentQuestion) {
+                    circle.classList.remove('active');
+                    circle.classList.add('completed');
+                } else if (index === currentQuestion) {
+                    circle.classList.add('active');
+                    circle.classList.remove('completed');
+                } else {
+                    circle.classList.remove('active', 'completed');
+                }
+            });
+        }
+
+        // Carregar pergunta atual
+        function loadQuestion() {
+            questionText.textContent = questions[currentQuestion].question;
+            optionsContainer.innerHTML = '';
+            
+            questions[currentQuestion].options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.dataset.index = index;
+                
+                const optionContent = document.createElement('div');
+                optionContent.className = 'option-content';
+                
+                const optionText = document.createElement('span');
+                optionText.textContent = option;
+                
+                optionContent.appendChild(optionText);
+                optionDiv.appendChild(optionContent);
+                
+                optionDiv.addEventListener('click', () => handleOptionClick(index));
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            // Adicionar animação de entrada
+            questionsSection.classList.add('slide-in');
+            setTimeout(() => {
+                questionsSection.classList.remove('slide-in');
+            }, 500);
+        }
+
+        // Manipular clique na opção
+        function handleOptionClick(optionIndex) {
+            if (answered) return;
+
+            selectedOption = optionIndex;
+            answered = true;
+            
+            const options = document.querySelectorAll('.option');
+            const correctAnswer = questions[currentQuestion].correctAnswer;
+            
+            options.forEach((option, index) => {
+                if (index === correctAnswer) {
+                    option.classList.add('correct');
+                    
+                    const iconSpan = document.createElement('span');
+                    iconSpan.className = 'option-icon correct-icon';
+                    iconSpan.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                    option.querySelector('.option-content').appendChild(iconSpan);
+                }
+                
+                if (index === optionIndex && optionIndex !== correctAnswer) {
+                    option.classList.add('incorrect');
+                    
+                    const iconSpan = document.createElement('span');
+                    iconSpan.className = 'option-icon incorrect-icon';
+                    iconSpan.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+                    option.querySelector('.option-content').appendChild(iconSpan);
+                }
+            });
+            
+            if (optionIndex === correctAnswer) {
+                score++;
+                scoreEl.textContent = score;
+            }
+            
+            nextButton.disabled = false;
+        }
+
+        // Manipular próxima pergunta
+        function handleNextQuestion() {
+            selectedOption = null;
+            answered = false;
+            
+            // Adicionar animação de saída
+            questionsSection.classList.add('slide-out');
+            
+            setTimeout(() => {
+                if (currentQuestion < questions.length - 1) {
+                    currentQuestion++;
+                    currentQuestionEl.textContent = currentQuestion + 1;
+                    updateProgressCircles();
+                    loadQuestion();
+                    nextButton.disabled = true;
+                    
+                    if (currentQuestion === questions.length - 1) {
+                        nextButton.innerHTML = 'Ver Resultado';
+                    }
+                } else {
+                    showResults();
+                }
+                questionsSection.classList.remove('slide-out');
+            }, 300);
+        }
+
+        // Mostrar resultados
+        function showResults() {
+            questionsSection.classList.add('hidden');
+            resultsSection.classList.remove('hidden');
+            resultsSection.classList.add('fade-in');
+            
+            finalScoreEl.textContent = score;
+            const percentage = (score / questions.length) * 100;
+            
+            setTimeout(() => {
+                resultProgressBar.style.width = `${percentage}%`;
+            }, 300);
+            
+            // Feedback baseado na pontuação
+            let feedbackHTML = '';
+            
+            if (score === questions.length) {
+                feedbackHTML = `
+                    <div class="feedback perfect">
+                        <h3>Parabéns!</h3>
+                        <p>Você acertou todas as perguntas! Você é um especialista em limpeza digital.</p>
+                    </div>
+                `;
+            } else if (score >= questions.length * 0.7) {
+                feedbackHTML = `
+                    <div class="feedback good">
+                        <h3>Muito bom!</h3>
+                        <p>Você tem um bom conhecimento sobre Redes e Computadores. Continue aprendendo!</p>
+                    </div>
+                `;
+            } else {
+                feedbackHTML = `
+                    <div class="feedback average">
+                        <h3>Bom começo!</h3>
+                        <p>Você está no caminho certo para aprender mais sobre limpeza digital. Que tal tentar novamente?</p>
+                    </div>
+                `;
+            }
+            
+            feedbackContainer.innerHTML = feedbackHTML;
+        }
+
+        // Reiniciar quiz
+        function resetQuiz() {
+            currentQuestion = 0;
+            selectedOption = null;
+            score = 0;
+            answered = false;
+            
+            scoreEl.textContent = score;
+            currentQuestionEl.textContent = currentQuestion + 1;
+            
+            updateProgressCircles();
+            loadQuestion();
+            
+            nextButton.disabled = true;
+            nextButton.innerHTML = 'Próxima <i class="fa-solid fa-arrow-right"></i>';
+            
+            resultsSection.classList.add('hidden');
+            resultsSection.classList.remove('fade-in');
+            questionsSection.classList.remove('hidden');
+        }
+
+        // Iniciar o quiz quando a página carregar
+        document.addEventListener('DOMContentLoaded', initQuiz);
+    </script>
+</body>
+</html>
